@@ -57,3 +57,14 @@ export async function findBooksByUserRepository(userId: string) {
     .sort({ createdAt: -1 })
     .toArray();
 }
+
+export async function deleteBookRepository(userId: string, bookId: string) {
+  const collection = await getBooksCollection();
+
+  const result = await collection.deleteOne({
+    _id: new ObjectId(bookId),
+    userId,
+  });
+
+  return result.deletedCount > 0;
+}

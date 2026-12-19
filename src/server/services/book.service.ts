@@ -4,7 +4,10 @@ import {
   createBookRepository,
   findBookByISBNRepository,
   findBooksByUserRepository,
+  deleteBookRepository,
 } from "@/server/repositories/book.repository";
+
+import { ObjectId } from "mongodb";
 
 export async function createBook(
   userId: string,
@@ -41,4 +44,15 @@ export async function createBook(
 export async function getUserBooks(userId: string) {
   const books = await findBooksByUserRepository(userId);
   return books;
+}
+
+export async function deleteUserBook(userId: string, bookId: string) {
+  
+  const isDeleted = await deleteBookRepository(userId, bookId);
+
+  if (!isDeleted) {
+    throw new Error("BOOK_NOT_FOUND");
+  }
+
+  return true;
 }

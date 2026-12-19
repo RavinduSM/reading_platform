@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { z } from "zod";
 
 export const createBookSchema = z.object({
@@ -82,3 +83,8 @@ export const createBookSchema = z.object({
 export type CreateBookInput = z.infer<
   typeof createBookSchema
 >;
+
+export const bookIdSchema = z.string().refine(
+  (value) => ObjectId.isValid(value),
+  "Invalid book ID."
+);

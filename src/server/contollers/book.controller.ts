@@ -5,20 +5,18 @@ import {
   errorResponse,
 } from "@/server/utils/api-response";
 
-import { createBookSchema } from "@/server/validators/book.validator";
+import { createBookSchema, bookIdSchema } from "@/server/validators/book.validator";
 
-import { createBook, getUserBooks } from "@/server/services/book.service";
+import { createBook, getUserBooks, deleteUserBook } from "@/server/services/book.service";
 
 export async function createBookController(request: Request) {
   try {
-    // 1. Authenticate user
     const user = await getCurrentUser();
 
     if (!user) {
       return errorResponse("Unauthorized.", 401);
     }
 
-    // 2. Parse request body
     let body: unknown;
 
     try {
@@ -27,7 +25,7 @@ export async function createBookController(request: Request) {
       return errorResponse("Invalid JSON request body.", 400);
     }
 
-    // 3. Validate request
+    
     const validation = createBookSchema.safeParse(body);
 
     if (!validation.success) {
@@ -38,13 +36,11 @@ export async function createBookController(request: Request) {
       );
     }
 
-    // 4. Execute business logic
     const book = await createBook(
       user.id,
       validation.data
     );
 
-    // 5. Return response
     return successResponse(
       "Book created successfully.",
       book,
@@ -87,5 +83,33 @@ export async function getUserBooksController() {
     console.error("Get user books error:", error);
 
     return errorResponse("Failed to retrieve books.", 500);
+  }
+}
+
+export async function deleteBookController(bookId: string) {
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return errorResponse("Unauthorized.", 401);
+    }
+
+    const validation = bookIdSchema.safeParse(bookId);
+
+    if (!validation.success) {
+      return errorResponse("Invalid book ID.", 400);
+    }
+
+    await deleteUserBook(user.id, validation.data);
+
+    return successResponse("Book deleted successfully.");
+  } catch (error) {
+    if (error instanceof Error && error.message === "BOOK_NOT_FOUND") {
+      return errorResponse("Book not found.", 404);
+    }
+
+    console.error("Delete book error:", error);
+
+    return errorResponse("Failed to delete book.", 500);
   }
 }
