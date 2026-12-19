@@ -48,3 +48,12 @@ export async function findBookByIdRepository(
     userId,
   });
 }
+
+export async function findBooksByUserRepository(userId: string) {
+  const collection = await getBooksCollection();
+
+  return collection
+    .find({ userId })
+    .sort({ createdAt: -1 })
+    .toArray();
+}

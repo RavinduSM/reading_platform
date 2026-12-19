@@ -3,6 +3,7 @@ import type { CreateBookInput } from "@/server/validators/book.validator";
 import {
   createBookRepository,
   findBookByISBNRepository,
+  findBooksByUserRepository,
 } from "@/server/repositories/book.repository";
 
 export async function createBook(
@@ -35,4 +36,9 @@ export async function createBook(
   });
 
   return book;
+}
+
+export async function getUserBooks(userId: string) {
+  const books = await findBooksByUserRepository(userId);
+  return books;
 }

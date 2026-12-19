@@ -7,7 +7,7 @@ import {
 
 import { createBookSchema } from "@/server/validators/book.validator";
 
-import { createBook } from "@/server/services/book.service";
+import { createBook, getUserBooks } from "@/server/services/book.service";
 
 export async function createBookController(request: Request) {
   try {
@@ -66,5 +66,26 @@ export async function createBookController(request: Request) {
       "Failed to create book.",
       500
     );
+  }
+}
+
+export async function getUserBooksController() {
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return errorResponse("Unauthorized.", 401);
+    }
+
+    const books = await getUserBooks(user.id);
+
+    return successResponse(
+      "Books retrieved successfully.",
+      books
+    );
+  } catch (error) {
+    console.error("Get user books error:", error);
+
+    return errorResponse("Failed to retrieve books.", 500);
   }
 }
