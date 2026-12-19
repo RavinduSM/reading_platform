@@ -68,3 +68,14 @@ export async function deleteBookRepository(userId: string, bookId: string) {
 
   return result.deletedCount > 0;
 }
+
+export async function getBookByIdRepository(userId: string, bookId: string) {
+  const collection = await getBooksCollection();
+
+  const book = await collection.findOne({
+    _id: new ObjectId(bookId),
+    userId,
+  });
+
+  return book;
+}

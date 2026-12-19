@@ -5,6 +5,7 @@ import {
   findBookByISBNRepository,
   findBooksByUserRepository,
   deleteBookRepository,
+  getBookByIdRepository,
 } from "@/server/repositories/book.repository";
 
 import { ObjectId } from "mongodb";
@@ -55,4 +56,9 @@ export async function deleteUserBook(userId: string, bookId: string) {
   }
 
   return true;
+}
+
+export async function getBookById(userId: string, bookId: string) {
+  const book = await getBookByIdRepository(userId, bookId);
+  return book;
 }

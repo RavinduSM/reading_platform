@@ -7,7 +7,7 @@ import {
 
 import { createBookSchema, bookIdSchema } from "@/server/validators/book.validator";
 
-import { createBook, getUserBooks, deleteUserBook } from "@/server/services/book.service";
+import { createBook, getUserBooks, deleteUserBook, getBookById } from "@/server/services/book.service";
 
 export async function createBookController(request: Request) {
   try {
@@ -111,5 +111,31 @@ export async function deleteBookController(bookId: string) {
     console.error("Delete book error:", error);
 
     return errorResponse("Failed to delete book.", 500);
+  }
+}
+
+export async function getBookByIdController(bookId: string) {
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return errorResponse("Unauthorized.", 401);
+    }
+
+    const book = await getBookById(user.id, bookId);
+
+    if (!book) {
+      return errorResponse("Book not found.", 404);
+    }
+
+    return successResponse("Book retrieved successfully.", book);
+  } catch (error) {
+    if (error instanceof Error && error.message === "BOOK_NOT_FOUND") {
+      return errorResponse("Book not found.", 404);
+    }
+
+    console.error("Get book by ID error:", error);
+
+    return errorResponse("Failed to retrieve book.", 500);
   }
 }
