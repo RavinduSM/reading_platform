@@ -5,9 +5,9 @@ import {
   errorResponse,
 } from "@/server/utils/api-response";
 
-import { createBookSchema, bookIdSchema } from "@/server/validators/book.validator";
+import { createBookSchema, bookIdSchema, updateBookSchema } from "@/server/validators/book.validator";
 
-import { createBook, getUserBooks, deleteUserBook, getBookById } from "@/server/services/book.service";
+import { createBook, getUserBooks, updateUserBook, deleteUserBook, getBookById } from "@/server/services/book.service";
 
 export async function createBookController(request: Request) {
   try {
@@ -83,6 +83,74 @@ export async function getUserBooksController() {
     console.error("Get user books error:", error);
 
     return errorResponse("Failed to retrieve books.", 500);
+  }
+}
+
+export async function updateBookController(
+  request: Request,
+  bookId: string
+) {
+  try {
+    // Authentication
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return errorResponse("Unauthorized.", 401);
+    }
+
+    // Validate book ID
+    const idValidation = bookIdSchema.safeParse(bookId);
+
+    if (!idValidation.success) {
+      return errorResponse("Invalid book ID.", 400);
+    }
+
+    // Parse request body
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponse("Invalid JSON request body.", 400);
+    }
+
+    // Validate request body
+    const validation = updateBookSchema.safeParse(body);
+
+    if (!validation.success) {
+      return errorResponse(
+        "Validation failed.",
+        422,
+        validation.error.issues
+      );
+    }
+
+    // Update book
+    const updatedBook = await updateUserBook(
+      user.id,
+      idValidation.data,
+      validation.data
+    );
+
+    return successResponse(
+      "Book updated successfully.",
+      updatedBook
+    );
+
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "INVALID_BOOK_ID") {
+        return errorResponse("Invalid book ID.", 400);
+      }
+
+      if (error.message === "BOOK_NOT_FOUND") {
+        return errorResponse("Book not found.", 404);
+      }
+    }
+
+    console.error("Update book error:", error);
+
+    return errorResponse("Failed to update book.", 500);
   }
 }
 

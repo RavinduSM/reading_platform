@@ -79,3 +79,34 @@ export async function getBookByIdRepository(userId: string, bookId: string) {
 
   return book;
 }
+
+
+type BookUpdateData = Partial<
+  Omit<Book, "_id" | "userId" | "createdAt" | "updatedAt">
+>;
+
+export async function updateBookRepository(
+  userId: string,
+  bookId: string,
+  data: BookUpdateData
+) {
+  const collection = await getBooksCollection();
+
+  const updatedBook = await collection.findOneAndUpdate(
+    {
+      _id: new ObjectId(bookId),
+      userId,
+    },
+    {
+      $set: {
+        ...data,
+        updatedAt: new Date(),
+      },
+    },
+    {
+      returnDocument: "after",
+    }
+  );
+
+  return updatedBook;
+}

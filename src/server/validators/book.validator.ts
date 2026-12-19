@@ -88,3 +88,45 @@ export const bookIdSchema = z.string().refine(
   (value) => ObjectId.isValid(value),
   "Invalid book ID."
 );
+
+export const updateBookSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+
+    subtitle: z.string().trim().max(200).optional(),
+
+    authors: z
+      .array(z.string().trim().min(1).max(100))
+      .min(1)
+      .max(20)
+      .optional(),
+
+    isbn10: z.string().trim().max(10).optional(),
+
+    isbn13: z.string().trim().max(13).optional(),
+
+    description: z.string().trim().max(5000).optional(),
+
+    publisher: z.string().trim().max(150).optional(),
+
+    publishedDate: z
+      .string()
+      .date()
+      .transform((value) => new Date(`${value}T00:00:00.000Z`))
+      .optional(),
+
+    language: z.string().trim().min(2).max(50).optional(),
+
+    pageCount: z.number().int().positive().optional(),
+
+    genres: z.array(z.string().trim().min(1).max(50)).max(20).optional(),
+
+    tags: z.array(z.string().trim().min(1).max(50)).max(30).optional(),
+
+    coverImageUrl: z.string().url().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update.",
+  });
+
+export type UpdateBookInput = z.infer<typeof updateBookSchema>;
