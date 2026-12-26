@@ -1,0 +1,27 @@
+import { redirect } from "next/navigation";
+
+import { getCurrentUser } from "@/server/utils/auth-helper";
+import DashboardShell from "@/components/dashboard/dashboard-shell";
+
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  return (
+    <DashboardShell
+      user={{
+        name: user.name || "Reader",
+        email: user.email || "",
+      }}
+    >
+      {children}
+    </DashboardShell>
+  );
+}
