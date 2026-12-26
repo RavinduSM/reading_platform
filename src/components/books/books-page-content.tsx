@@ -17,6 +17,11 @@ import type {
   BookView,
 } from "@/types/book.types";
 
+import type {
+  BookCardData,
+  UpdatedReadingProgress,
+} from "./book-card";
+
 // Shape of one book returned by GET /api/books
 interface ApiBook {
   _id: string;
@@ -49,62 +54,124 @@ export default function BooksPageContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const statusMap = {
+    WANT_TO_READ: "Want to Read",
+    READING: "Reading",
+    COMPLETED: "Completed",
+  } as const;
+
+  interface UpdatedReadingProgress {
+    _id: string;
+    status: keyof typeof statusMap;
+    currentPage: number;
+    totalPages: number;
+    progressPercentage: number;
+    startedAt?: string | null;
+    completedAt?: string | null;
+  }
+
+  function handleProgressUpdated(
+    bookId: string,
+    progress: UpdatedReadingProgress
+  ) {
+    setBooks((previousBooks) =>
+      previousBooks.map((book) =>
+        book.id === bookId
+          ? {
+              ...book,
+              status: statusMap[progress.status],
+              currentPage: progress.currentPage,
+              totalPages: progress.totalPages,
+              progress: progress.progressPercentage,
+              readingProgressId: progress._id,
+              startedAt: progress.startedAt ?? undefined,
+              completedAt: progress.completedAt ?? undefined,
+            }
+          : book
+      )
+    );
+  }
+
   // Fetch books from the backend
   useEffect(() => {
-    let ignore = false;
-
     async function fetchBooks() {
       try {
         setLoading(true);
         setError(null);
 
-        const response = await fetch("/api/books", {
+        const response = await fetch("/api/books/with-progress", {
           method: "GET",
           credentials: "include",
           cache: "no-store",
         });
 
-        const result: BooksApiResponse = await response.json();
+        const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "Failed to fetch books.");
+          throw new Error(
+            result.message || "Failed to retrieve books."
+          );
         }
 
-        if (ignore) return;
+        const statusMap = {
+          WANT_TO_READ: "Want to Read",
+          READING: "Reading",
+          COMPLETED: "Completed",
+        } as const;
 
-        // Convert backend data into frontend BookCardData
-        const mappedBooks: BookCardData[] = result.data.map((book) => ({
-          id: book._id,
-          title: book.title,
-          author: book.authors?.join(", ") || "Unknown author",
-          isbn: book.isbn13 || book.isbn10,
-          coverImageUrl: book.coverImageUrl,
-          status: "Want to Read",
-          progress: 0,
-          createdAt: book.createdAt,
-        }));
+        const mappedBooks: BookCardData[] = result.data.map(
+          (book: {
+            _id: string;
+            title: string;
+            authors: string[];
+            isbn13?: string;
+            isbn10?: string;
+            coverImageUrl?: string;
+            status: keyof typeof statusMap;
+            currentPage: number;
+            totalPages: number;
+            progressPercentage: number;
+            readingProgressId?: string | null;
+            startedAt?: string | null;
+            completedAt?: string | null;
+            createdAt?: string;
+          }) => ({
+            id: book._id,
+            title: book.title,
+            author: book.authors?.join(", ") || "Unknown Author",
+            isbn: book.isbn13 || book.isbn10,
+            coverImageUrl: book.coverImageUrl,
+
+            status: statusMap[book.status],
+            progress: book.progressPercentage,
+
+            currentPage: book.currentPage,
+            totalPages: book.totalPages,
+
+            readingProgressId: book.readingProgressId ?? undefined,
+            startedAt: book.startedAt ?? undefined,
+            completedAt: book.completedAt ?? undefined,
+            createdAt: book.createdAt,
+          })
+        );
 
         setBooks(mappedBooks);
-      } catch (err) {
-        if (ignore) return;
+
+      } catch (error) {
+        console.error("Fetch books error:", error);
 
         setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong while fetching books."
+          error instanceof Error
+            ? error.message
+            : "Something went wrong."
         );
+
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     }
 
     fetchBooks();
-
-    return () => {
-      ignore = true;
-    };
   }, []);
 
   // Filter and sort books
@@ -207,6 +274,7 @@ export default function BooksPageContent() {
           <BooksGrid
             books={filteredBooks}
             view={view}
+            onProgressUpdated={handleProgressUpdated}
           />
         ) : (
           <EmptyBooks

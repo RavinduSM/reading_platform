@@ -5,6 +5,11 @@ import {
   type Book,
 } from "@/server/models/book.model";
 
+import {
+  getReadingProgressCollection,
+  type ReadingProgress,
+} from "@/server/models/reading-progress.model";
+
 export async function createBookRepository(
   data: Omit<Book, "_id">
 ) {
@@ -109,4 +114,30 @@ export async function updateBookRepository(
   );
 
   return updatedBook;
+}
+
+// Find books with their reading sessions
+export async function findBooksWithReadingProgressRepository(
+  userId: string
+) {
+  const booksCollection = await getBooksCollection();
+  const progressCollection = await getReadingProgressCollection();
+
+  // Fetch both datasets concurrently
+  const [books, readingSessions] = await Promise.all([
+    booksCollection
+      .find({ userId })
+      .sort({ createdAt: -1 })
+      .toArray(),
+
+    progressCollection
+      .find({ userId })
+      .sort({ createdAt: -1 })
+      .toArray(),
+  ]);
+
+  return {
+    books,
+    readingSessions,
+  };
 }

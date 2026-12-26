@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import type { BookStatus, BookView } from "@/types/book.types";
+import UpdateProgressButton from "./update-progress-button";
 
 export interface BookCardData {
   id: string;
@@ -8,14 +9,37 @@ export interface BookCardData {
   author: string;
   isbn?: string;
   coverImageUrl?: string;
-  status: BookStatus;
+
+  status: "Reading" | "Completed" | "Want to Read";
   progress: number;
+
+  currentPage: number;
+  totalPages: number;
+
+  readingProgressId?: string;
+  startedAt?: string;
+  completedAt?: string;
   createdAt?: string;
 }
+
+export interface UpdatedReadingProgress {
+  _id: string;
+  status: "WANT_TO_READ" | "READING" | "COMPLETED";
+  currentPage: number;
+  totalPages: number;
+  progressPercentage: number;
+  startedAt?: string | null;
+  completedAt?: string | null;
+}
+
 
 interface BookCardProps {
   book: BookCardData;
   view: BookView;
+  onProgressUpdated: (
+    bookId: string,
+    progress: UpdatedReadingProgress
+  ) => void;
 }
 
 const statusStyles: Record<BookStatus, string> = {
@@ -24,7 +48,11 @@ const statusStyles: Record<BookStatus, string> = {
   "Want to Read": "bg-violet-100 text-violet-800",
 };
 
-export default function BookCard({ book, view }: BookCardProps) {
+export default function BookCard({
+  book,
+  view,
+  onProgressUpdated,
+}: BookCardProps) {
   const coverUrl =
   book.coverImageUrl ||
     (book.isbn
@@ -125,6 +153,18 @@ export default function BookCard({ book, view }: BookCardProps) {
           >
             ♧
           </button>
+
+           {book.status === "Reading" && (
+              <UpdateProgressButton
+                bookId={book.id}
+                bookTitle={book.title}
+                currentPage={book.currentPage}
+                totalPages={book.totalPages}
+                readingProgressId={book.readingProgressId}
+                onProgressUpdated={onProgressUpdated}
+              />
+            )}
+
         </div>
       </div>
     </article>

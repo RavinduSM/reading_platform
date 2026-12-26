@@ -12,3 +12,22 @@ export interface BookFilterCount {
   completed: number;
   wantToRead: number;
 }
+
+export interface BookCardData {
+  id: string;
+  title: string;
+  author: string;
+  isbn?: string;
+  coverImageUrl?: string;
+
+  status: BookStatus;
+  progress: number;
+
+  currentPage: number;
+  totalPages: number;
+
+  readingProgressId?: string;
+  startedAt?: string;
+  completedAt?: string;
+  createdAt?: string;
+}
