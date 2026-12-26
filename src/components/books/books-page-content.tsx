@@ -8,8 +8,6 @@ import BooksGrid from "./books-grid";
 import EmptyBooks from "./empty-books";
 import BooksInsightsPanel from "./books-insights-panel";
 
-import type { BookCardData } from "./book-card";
-
 import type {
   BookFilter,
   BookFilterCount,
