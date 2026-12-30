@@ -68,7 +68,7 @@ export async function registerUserController(request: Request) {
     if (isAPIError(error)) {
       return errorResponse(
         error.message,
-        error.status
+        error.statusCode
       );
     }
 
@@ -127,7 +127,7 @@ export async function loginUserController(request: Request) {
 
   } catch (error) {
     if (isAPIError(error)) {
-      return errorResponse(error.message, error.status);
+      return errorResponse(error.message, error.statusCode);
     }
 
     console.error("User login error:", error);
@@ -211,7 +211,7 @@ export async function updateProfileController(request: Request) {
 
   } catch (error) {
     if (isAPIError(error)) {
-      return errorResponse(error.message, error.status);
+      return errorResponse(error.message, error.statusCode);
     }
 
     console.error("Update profile error:", error);
@@ -263,7 +263,7 @@ export async function changePasswordController(request: Request) {
 
   } catch (error) {
     if (isAPIError(error)) {
-      return errorResponse(error.message, error.status);
+      return errorResponse(error.message, error.statusCode);
     }
 
     console.error("Change password error:", error);

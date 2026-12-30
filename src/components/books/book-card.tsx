@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { BookStatus, BookView } from "@/types/book.types";
 import UpdateProgressButton from "./update-progress-button";
+import StartReadingButton from "./start-reading-button";
 
 export interface BookCardData {
   id: string;
@@ -40,6 +41,10 @@ interface BookCardProps {
     bookId: string,
     progress: UpdatedReadingProgress
   ) => void;
+  onReadingStarted: (
+    bookId: string,
+    progress: UpdatedReadingProgress
+  ) => void;
 }
 
 const statusStyles: Record<BookStatus, string> = {
@@ -52,6 +57,7 @@ export default function BookCard({
   book,
   view,
   onProgressUpdated,
+  onReadingStarted,
 }: BookCardProps) {
   const coverUrl =
   book.coverImageUrl ||
@@ -153,6 +159,13 @@ export default function BookCard({
           >
             ♧
           </button>
+
+            {book.status === "Want to Read" && (
+              <StartReadingButton
+                bookId={book.id}
+                onStarted={onReadingStarted}
+              />
+            )}
 
            {book.status === "Reading" && (
               <UpdateProgressButton

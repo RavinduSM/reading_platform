@@ -1,10 +1,17 @@
 
-import BookCard, { type BookCardData } from "./book-card";
+import BookCard, {
+  type UpdatedReadingProgress,
+  type BookCardData,
+} from "./book-card";
 import type { BookView } from "@/types/book.types";
 
 interface BooksGridProps {
   books: BookCardData[];
   view: BookView;
+  onReadingStarted: (
+    bookId: string,
+    progress: UpdatedReadingProgress
+  ) => void;
   onProgressUpdated: (
     bookId: string,
     progress: {
@@ -16,12 +23,13 @@ interface BooksGridProps {
       startedAt?: string | null;
       completedAt?: string | null;
     }
-  ) => void;
+  ) => void;  
 }
 
 export default function BooksGrid({
   books,
   view,
+  onReadingStarted,
   onProgressUpdated,
 }: BooksGridProps) {
   if (books.length === 0) {
@@ -42,6 +50,7 @@ export default function BooksGrid({
           book={book}
           view={view}
           onProgressUpdated={onProgressUpdated}
+          onReadingStarted={onReadingStarted}
         />
       ))}
     </div>

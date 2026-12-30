@@ -58,16 +58,7 @@ export default function BooksPageContent() {
     COMPLETED: "Completed",
   } as const;
 
-  interface UpdatedReadingProgress {
-    _id: string;
-    status: keyof typeof statusMap;
-    currentPage: number;
-    totalPages: number;
-    progressPercentage: number;
-    startedAt?: string | null;
-    completedAt?: string | null;
-  }
-
+  
   function handleProgressUpdated(
     bookId: string,
     progress: UpdatedReadingProgress
@@ -78,6 +69,28 @@ export default function BooksPageContent() {
           ? {
               ...book,
               status: statusMap[progress.status],
+              currentPage: progress.currentPage,
+              totalPages: progress.totalPages,
+              progress: progress.progressPercentage,
+              readingProgressId: progress._id,
+              startedAt: progress.startedAt ?? undefined,
+              completedAt: progress.completedAt ?? undefined,
+            }
+          : book
+      )
+    );
+  }
+
+  function handleReadingStarted(
+    bookId: string,
+    progress: UpdatedReadingProgress
+  ) {
+    setBooks((previousBooks) =>
+      previousBooks.map((book) =>
+        book.id === bookId
+          ? {
+              ...book,
+              status: "Reading",
               currentPage: progress.currentPage,
               totalPages: progress.totalPages,
               progress: progress.progressPercentage,
@@ -273,6 +286,7 @@ export default function BooksPageContent() {
             books={filteredBooks}
             view={view}
             onProgressUpdated={handleProgressUpdated}
+            onReadingStarted={handleReadingStarted}
           />
         ) : (
           <EmptyBooks
