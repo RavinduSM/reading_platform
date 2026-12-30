@@ -7,6 +7,7 @@ import {
   deleteBookRepository,
   getBookByIdRepository,
   updateBookRepository,
+  findBooksWithReadingProgressRepository,
 } from "@/server/repositories/book.repository";
 
 import { ObjectId } from "mongodb";
@@ -84,4 +85,49 @@ export async function deleteUserBook(userId: string, bookId: string) {
 export async function getBookById(userId: string, bookId: string) {
   const book = await getBookByIdRepository(userId, bookId);
   return book;
+}
+
+// Get books with their latest reading progress
+export async function getUserBooksWithProgress(userId: string) {
+  const { books, readingSessions } =
+    await findBooksWithReadingProgressRepository(userId);
+
+  // Combine each book with its latest reading session
+  const booksWithProgress = books.map((book) => {
+    // Find the latest session belonging to this book
+    const latestSession = readingSessions.find(
+      (session) => session.bookId.toString() === book._id?.toString()
+    );
+
+    // Determine the book's current reading status
+    let status: "WANT_TO_READ" | "READING" | "COMPLETED" =
+      "WANT_TO_READ";
+
+    if (latestSession) {
+      status = latestSession.status;
+    }
+
+    return {
+      ...book,
+
+      // Reading progress information
+      status,
+
+      currentPage: latestSession?.currentPage ?? 0,
+
+      totalPages:
+        latestSession?.totalPages ?? book.pageCount ?? 0,
+
+      progressPercentage:
+        latestSession?.progressPercentage ?? 0,
+
+      readingProgressId: latestSession?._id ?? null,
+
+      startedAt: latestSession?.startedAt ?? null,
+
+      completedAt: latestSession?.completedAt ?? null,
+    };
+  });
+
+  return booksWithProgress;
 }

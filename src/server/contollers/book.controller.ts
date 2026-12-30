@@ -7,7 +7,7 @@ import {
 
 import { createBookSchema, bookIdSchema, updateBookSchema } from "@/server/validators/book.validator";
 
-import { createBook, getUserBooks, updateUserBook, deleteUserBook, getBookById } from "@/server/services/book.service";
+import { createBook, getUserBooks, updateUserBook, deleteUserBook, getBookById, getUserBooksWithProgress } from "@/server/services/book.service";
 
 export async function createBookController(request: Request) {
   try {
@@ -205,5 +205,31 @@ export async function getBookByIdController(bookId: string) {
     console.error("Get book by ID error:", error);
 
     return errorResponse("Failed to retrieve book.", 500);
+  }
+}
+
+// Get user's books with their latest reading progress
+export async function getUserBooksWithProgressController() {
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return errorResponse("Unauthorized.", 401);
+    }
+
+    const books = await getUserBooksWithProgress(user.id);
+
+    return successResponse(
+      "Books with reading progress retrieved successfully.",
+      books
+    );
+
+  } catch (error) {
+    console.error("Get books with progress error:", error);
+
+    return errorResponse(
+      "Failed to retrieve books with reading progress.",
+      500
+    );
   }
 }
