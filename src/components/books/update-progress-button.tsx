@@ -1,37 +1,33 @@
-
 "use client";
 
 import { useState } from "react";
 import UpdateProgressModal from "./update-progress-modal";
-import type { UpdatedReadingProgress } from "./book-card";
 
-interface UpdateProgressButtonProps {
+interface DetailsUpdateProgressButtonProps {
   bookId: string;
   bookTitle: string;
+  readingProgressId: string;
   currentPage: number;
   totalPages: number;
-  readingProgressId?: string;
-  onProgressUpdated: (
-    bookId: string,
-    progress: UpdatedReadingProgress
-  ) => void;
+  onProgressUpdated: (progress: {
+    currentPage: number;
+    totalPages: number;
+    progressPercentage: number;
+    status: "READING" | "COMPLETED";
+    completedAt?: string;
+  }) => void;
 }
 
-export default function UpdateProgressButton({
-  bookId,
+export default function DetailsUpdateProgressButton({
   bookTitle,
+  readingProgressId,
   currentPage,
   totalPages,
-  readingProgressId,
   onProgressUpdated,
-}: UpdateProgressButtonProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+}: DetailsUpdateProgressButtonProps) {
+  const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (!readingProgressId || totalPages <= 0) {
-    return null;
-  }
 
   async function handleSave(newPage: number) {
     try {
@@ -60,13 +56,18 @@ export default function UpdateProgressButton({
         );
       }
 
-      onProgressUpdated(bookId, result.data);
+      const updated = result.data;
 
-      setIsModalOpen(false);
+      onProgressUpdated({
+        currentPage: updated.currentPage,
+        totalPages: updated.totalPages,
+        progressPercentage: updated.progressPercentage,
+        status: updated.status,
+        completedAt: updated.completedAt,
+      });
 
+      setShowModal(false);
     } catch (error) {
-      console.error("Update reading progress error:", error);
-
       setError(
         error instanceof Error
           ? error.message
@@ -83,22 +84,19 @@ export default function UpdateProgressButton({
         type="button"
         onClick={() => {
           setError(null);
-          setIsModalOpen(true);
+          setShowModal(true);
         }}
-        disabled={saving}
-        className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-50 disabled:opacity-50"
+        className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
       >
-        Update Progress
+        Update Reading Progress
       </button>
 
-      {isModalOpen && (
+      {showModal && (
         <UpdateProgressModal
           bookTitle={bookTitle}
           currentPage={currentPage}
           totalPages={totalPages}
-          onClose={() => {
-            if (!saving) setIsModalOpen(false);
-          }}
+          onClose={() => setShowModal(false)}
           onSave={handleSave}
           saving={saving}
           error={error}
